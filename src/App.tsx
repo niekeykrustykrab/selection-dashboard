@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Bars, Button, Callout, CodeBlock, Columns, ColumnSeries, Grid, Input, LineChart, Metrics, Page, Rows, Section, Select, Table, Text } from "./ui";
-import { C, CATS, CC, CCATS, CMS, CMT, COV, CRN, CRS, CT, DOCK, ED, EDM, EDS, FULL, L1, LC, MANMAP, MON, MS, NFS, NVIDS, OPSX, P, PCATS, PMT, RATECOV, RT, S, STAT, V, VD, ZS } from "./store";
-import type { CR, PMR, PT, ST, VT } from "./types";
+import { BDCOV, BDR, BDS, C, CATS, CC, CCATS, CMS, CMT, COV, CRN, CRS, CT, DOCK, ED, EDM, EDS, FULL, L1, LC, MANMAP, MON, MS, NFS, NVIDS, OPSX, P, PCATS, PMT, RATECOV, RT, S, STAT, V, VD, ZS } from "./store";
+import type { BDRow, CR, PMR, PT, ST, VT } from "./types";
 
 function downloadCsv(csv: string) {
   const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
@@ -316,7 +316,7 @@ function CommissionSection() {
           />
         ) : <Text>这个条件下没有命中的商品。</Text>}
         <Text>{"默认看「不含最新月」的已结算数据；把期间改成「累计（含最新月）」会把还没结算的最新月也算进来，差额会被放大。实际低于预估可能是退款、订单取消、还没结算，或预估用了更高的佣金率。"}</Text>
-        <Text>{"实际佣金率明显低于谈后佣金率：只看已结算月份（" + CMS[0] + "–" + CMS[K - 2] + "）、预估佣金 ≥ $50、且 实际佣金 ÷ GMV < 谈后佣金率 × 70% 的商品，按差额（GMV × 谈后率 − 实际佣金）从大到小排。全部有谈后率且出过单的 " + nf(tanAll.n) + " 个商品合计：按谈后率应得 " + usdS(tanAll.e) + "，预估 " + usdS(tanAll.es) + "，实际 " + usdS(tanAll.a) + "（实际 / 应得 " + pctS(tanAll.a, tanAll.e) + "）。命中 " + nf(tanRows.length) + " 个商品，差额合计 " + usdS(tanRows.reduce((s, x) => s + x.gap, 0)) + "。"}</Text>
+        <Text>{"（次要参考，不作为 BD 价值指标；BD 价值请看上面「BD 谈判价值」）实际佣金率明显低于谈后佣金率：只看已结算月份（" + CMS[0] + "–" + CMS[K - 2] + "）、预估佣金 ≥ $50、且 实际佣金 ÷ GMV < 谈后佣金率 × 70% 的商品，按差额（GMV × 谈后率 − 实际佣金）从大到小排。全部有谈后率且出过单的 " + nf(tanAll.n) + " 个商品合计：按谈后率应得 " + usdS(tanAll.e) + "，预估 " + usdS(tanAll.es) + "，实际 " + usdS(tanAll.a) + "（实际 / 应得 " + pctS(tanAll.a, tanAll.e) + "）。命中 " + nf(tanRows.length) + " 个商品，差额合计 " + usdS(tanRows.reduce((s, x) => s + x.gap, 0)) + "。"}</Text>
         {tanRows.length > 0 ? (
           <Table
             columns={["商品", "店铺", "GMV", "谈后佣金%", "应得（GMV×谈后）", "预估佣金", "实际佣金", "实际佣金率", "实际率÷谈后率", "差额"]}
@@ -330,7 +330,7 @@ function CommissionSection() {
 
       <Section heading="四种佣金率：前台 / 前台广告 / 谈后 / 谈后广告" caption="用来对比「按佣金率应该拿到多少」和「实际拿到多少」">
         <Callout lead="数据现状">
-          {"谈后佣金、谈后广告佣金默认取「商品库同步」的「产品佣金」（" + nf(RATECOV.lib_prod) + " 个商品有值）和「广告佣金」（" + nf(RATECOV.lib_ad) + " 个有值），已和团队确认这两列就是谈后口径，数值是百分数（15 = 15%）。前台佣金、前台广告佣金库里没有，需要在这里手填；也可以手改个别商品的谈后佣金，手改的优先于商品库。手填内容保存在你这台浏览器的 localStorage 里（只有你自己看得到，换浏览器或清缓存会丢，请用下面的 CSV 导出备份）。"}
+          {"谈后佣金、谈后广告佣金默认取「商品库同步」的「产品佣金」（" + nf(RATECOV.lib_prod) + " 个商品有值）和「广告佣金」（" + nf(RATECOV.lib_ad) + " 个有值），已和团队确认这两列就是谈后口径，数值是百分数（15 = 15%）。前台（谈前）佣金、前台广告佣金公司库里没有，已从选品表 / 建联记录里自动匹配了一部分（用在上面「BD 谈判价值」里），其余可以在这里手填（手填优先）；也可以手改个别商品的谈后佣金，手改的优先于商品库。手填内容保存在你这台浏览器的 localStorage 里（只有你自己看得到，换浏览器或清缓存会丢，请用下面的 CSV 导出备份）。"}
         </Callout>
         <Text>{"填写：先在上一节「想看某个商品逐月数据」那里搜索并选中商品（PID 以 " + (pickP ? "…" + pickP.slice(-6) : "—") + " 结尾），再填前台佣金、前台广告佣金（只写数字，如 15）；谈后两格会自动带出商品库的值，需要时可以改。"}</Text>
         <Grid columns={4} plain>
@@ -358,6 +358,154 @@ function CommissionSection() {
           rows={rateTable.slice(0, rLim).map((x) => [pname(x.p), usdS(x.v[0]), x.np === null ? "—" : String(x.np), x.na === null ? "—" : String(x.na), x.src, x.expStd === null ? "—" : usdS(x.expStd), x.expAd === null ? "—" : usdS(x.expAd), usdS(x.v[1]), usdS(x.v[2]), x.expStd === null || x.expStd <= 0 ? "—" : pctS(x.v[1], x.expStd), x.expStd === null || x.expStd <= 0 ? "—" : pctS(x.v[2], x.expStd), ...(anyFront ? [x.fp === null ? "—" : String(x.fp), x.fa === null ? "—" : String(x.fa), x.uplift === null ? "—" : usdS(x.uplift), x.upAd === null ? "—" : usdS(x.upAd)] : [])])}
         />
         <MoreButton shown={Math.min(rLim, rateTable.length)} total={rateTable.length} onMore={() => setRLim(rLim + 50)} />
+      </Section>
+    </>
+  );
+}
+
+
+// ===================== BD 谈判价值：谈后佣金率 − 谈前（前台/公开）佣金率 =====================
+const BDSRC = ["飞书手填", "选品表「标准佣金」", "建联记录「公开佣金」"];
+const BDPERS: string[] = ["全部月份（" + sh(MS[0]) + " 起）", CMS[0] + " 起（有实际佣金的月份）", "近 6 个月", "近 3 个月"];
+const BDDIMS: string[] = ["BD（填了「对接BD」按它；没填按录入人代理）", "编导", "店铺（商家）"];
+const ppS = (x: number) => (x < 0 ? "−" : "+") + Math.abs(x).toFixed(1) + " pt";
+const pc1 = (x: number | null) => (x === null ? "—" : x.toFixed(1).replace(/\.0$/, "") + "%");
+
+function BdSection() {
+  const [per, setPer] = useState(BDPERS[0]);
+  const [dim, setDim] = useState(BDDIMS[0]);
+  const [adS, setAdS] = useState("0%");
+  const [posOnly, setPosOnly] = useState("全部（含负增量）");
+  const [q, setQ] = useState("");
+  const [sortK, setSortK] = useState("增量佣金");
+  const [lim, setLim] = useState(30);
+  const [view, setView] = useState("有谈前和谈后的商品");
+  const [missLim, setMissLim] = useState(30);
+  const [grpLim, setGrpLim] = useState(20);
+  const rates = useMemo(() => loadRates(), []);
+  const from = per === BDPERS[0] ? 0 : per === BDPERS[1] ? Math.max(0, MS.indexOf(CMS[0])) : per === BDPERS[2] ? NM - 6 : NM - 3;
+  const share = Number(adS.replace("%", "")) / 100;
+  const onlyPos = posOnly !== "全部（含负增量）";
+
+  const all = useMemo(() => BDR.map((r: BDRow) => {
+    const p = P[r[0]]; const pid = p[0]; const u = rates[pid]; const mf = MANMAP[pid];
+    const fpU = u ? numOrNull(u[0]) : null, faU = u ? numOrNull(u[1]) : null;
+    const preM = fpU !== null ? fpU : mf && mf[0] !== null ? mf[0] : null;
+    const preAM = faU !== null ? faU : mf && mf[1] !== null ? mf[1] : null;
+    const pre = preM !== null ? preM : r[1]; const preA = preAM !== null ? preAM : r[2];
+    const npU = u ? numOrNull(u[2]) : null, naU = u ? numOrNull(u[3]) : null;
+    const post = npU !== null ? npU : r[3]; const postA = naU !== null ? naU : r[4];
+    const g = r[7]; let gmv = 0; for (let i = from; i < NM; i++) gmv += g[i];
+    const pp = pre !== null && post !== null ? post - pre : null;
+    const ppA = preA !== null && postA !== null ? postA - preA : null;
+    const useAd = share > 0 && ppA !== null && pp !== null;
+    const incM = g.map((x) => (pp === null ? 0 : useAd ? x * ((1 - share) * pp + share * (ppA as number)) / 100 : x * pp / 100));
+    let inc = 0; for (let i = from; i < NM; i++) inc += incM[i];
+    const src = preM !== null ? BDSRC[0] : r[5] >= 0 ? BDSRC[r[5]] : "—";
+    const ok = pp !== null && gmv > 0 && !(onlyPos && pp < 0);
+    return { r, p, pid, pre, post, preA, postA, pp, ppA, gmv, inc, incM, src, ok, bd: r[6] >= 0 ? BDS[r[6]] : "未归属", ed: p[17] >= 0 ? ED[p[17]] : "未匹配编导", shop: p[3] || "—" };
+  }), [rates, from, share, onlyPos]);
+
+  const okR = all.filter((x) => x.ok);
+  const T0 = useMemo(() => {
+    let g = 0, gp = 0, gq = 0, inc = 0, pos = 0, neg = 0, spp = 0, na = 0, ppa = 0, gaa = 0;
+    okR.forEach((x) => { g += x.gmv; gp += x.gmv * (x.pre as number); gq += x.gmv * (x.post as number); inc += x.inc; spp += x.pp as number; if ((x.pp as number) > 0) pos++; else if ((x.pp as number) < 0) neg++; });
+    all.forEach((x) => { if (x.ppA !== null && x.gmv > 0) { na++; gaa += x.gmv; ppa += x.gmv * (x.ppA as number); } });
+    return { g, pre: g > 0 ? gp / g : 0, post: g > 0 ? gq / g : 0, inc, pos, neg, avgSimple: okR.length ? spp / okR.length : 0, na, ppAd: gaa > 0 ? ppa / gaa : 0, gaa };
+  }, [all]);
+  const withPost = all.filter((x) => x.post !== null && x.gmv > 0);
+  const gPost = withPost.reduce((s, x) => s + x.gmv, 0);
+  const gAll = MON.slice(from).reduce((s, m) => s + m.gmv, 0);
+  const expPost = okR.reduce((s, x) => s + x.gmv * (x.post as number) / 100, 0);
+
+  // 分组排名
+  const groups = useMemo(() => {
+    const m: Record<string, { n: number; g: number; gp: number; gq: number; inc: number }> = {};
+    okR.forEach((x) => { const k = dim === BDDIMS[1] ? x.ed : dim === BDDIMS[2] ? x.shop : x.bd; const o = m[k] || (m[k] = { n: 0, g: 0, gp: 0, gq: 0, inc: 0 }); o.n++; o.g += x.gmv; o.gp += x.gmv * (x.pre as number); o.gq += x.gmv * (x.post as number); o.inc += x.inc; });
+    return Object.keys(m).map((k) => ({ k, ...m[k] })).sort((a, b) => b.inc - a.inc);
+  }, [all, dim]);
+  const monthly = useMemo(() => MS.map((_, i) => okR.reduce((s, x) => s + x.incM[i], 0)), [all]);
+
+  const prodRows = useMemo(() => {
+    const k = q.trim().toLowerCase();
+    const rows = okR.filter((x) => k === "" || x.p[1].toLowerCase().includes(k) || (x.p[2] || "").toLowerCase().includes(k) || x.shop.toLowerCase().includes(k) || x.pid.includes(k) || x.bd.toLowerCase().includes(k));
+    const key = (x: typeof rows[number]) => (sortK === "增量佣金" ? x.inc : sortK === "增量（百分点）" ? (x.pp as number) : sortK === "GMV" ? x.gmv : (x.post as number));
+    return rows.slice().sort((a, b) => key(b) - key(a));
+  }, [all, q, sortK]);
+  const missRows = useMemo(() => all.filter((x) => x.pre === null && x.post !== null && x.gmv > 0).sort((a, b) => b.gmv - a.gmv), [all]);
+  const missG = missRows.reduce((s, x) => s + x.gmv, 0);
+  const preOnly = BDCOV.pre_only;
+
+  return (
+    <>
+      <Section heading="BD 谈判价值：谈后比谈前多拿了多少佣金" caption={"谈判增量 = 谈后佣金率 − 谈前（前台 / 公开）佣金率；增量佣金 = 该期间 GMV × 增量。期间：" + per}>
+        <Callout lead="口径与覆盖（请先看）">
+          {"谈后佣金率取「商品库同步」的「产品佣金」；谈前佣金率公司库里没有这个字段，目前是从选品表的「标准佣金」列和建联记录的「公开佣金」里自动匹配的（飞书「公司_商品」里手填的「前台佣金%」优先）。所以现在只有 " + nf(okR.length) + " 个商品同时有谈前和谈后，覆盖有谈后率商品 GMV 的 " + pctS(T0.g, gPost) + "、全部 GMV 的 " + pctS(T0.g, gAll) + "，下面的金额只是这部分商品的数，不是推算全公司。另有 " + nf(missRows.length) + " 个有谈后率、出过单的商品缺谈前率（GMV " + usdS(missG) + "），补上后会自动并进来。增量佣金是「按谈后率应得 − 按谈前率应得」的预计值，不是平台实际结算数；用整个期间的 GMV 乘现在的两个率，不区分谈成的日期。"}
+        </Callout>
+        <Grid columns={4} plain>
+          <Select label="统计期间" options={BDPERS} value={per} onChange={(v: string) => { setPer(v); setLim(30); }} />
+          <Select label="按谁看" options={BDDIMS} value={dim} onChange={(v: string) => setDim(v)} />
+          <Select label="负增量商品（谈后反而低于谈前）" options={["全部（含负增量）", "只算正增量"]} value={posOnly} onChange={(v: string) => setPosOnly(v)} />
+          <Select label="广告出单占 GMV 比例（估算广告增量用）" options={["0%", "10%", "20%", "30%", "50%"]} value={adS} onChange={(v: string) => setAdS(v)} />
+        </Grid>
+        <Metrics
+          metrics={[
+            { value: usdS(T0.inc), label: "BD 谈判增量佣金（预计）", detail: "= Σ GMV × (谈后 − 谈前)，" + nf(okR.length) + " 个商品、GMV " + usdS(T0.g) },
+            { value: ppS(T0.post - T0.pre), label: "平均佣金率提升（按 GMV 加权）", detail: "谈前 " + pc1(Number(T0.pre.toFixed(2))) + " → 谈后 " + pc1(Number(T0.post.toFixed(2))) + "；按商品简单平均 " + ppS(T0.avgSimple) },
+            { value: T0.pre > 0 ? "+" + ((T0.post / T0.pre - 1) * 100).toFixed(0) + "%" : "—", label: "相对谈前提升", detail: "谈后应得 " + usdS(expPost) + " 里，谈判贡献了 " + pctS(T0.inc, expPost) },
+            { value: pctS(T0.g, gPost), label: "覆盖：有谈后率商品的 GMV", detail: nf(okR.length) + " / " + nf(withPost.length) + " 个商品；占全部 GMV " + pctS(T0.g, gAll) },
+            { value: nf(T0.pos) + " / " + nf(T0.neg), label: "谈高了 / 谈低了 的商品数", detail: "谈低了 = 谈后率低于谈前率，多半是日期口径不一致，建议核对" },
+            { value: T0.na > 0 ? ppS(T0.ppAd) : "—", label: "广告佣金率提升（谈后广告 − 谈前广告）", detail: T0.na > 0 ? "只有 " + nf(T0.na) + " 个商品两个广告率都有，GMV " + usdS(T0.gaa) : "还没有商品同时有谈前和谈后广告率" },
+          ]}
+        />
+        {preOnly ? <Text>{"另外有 " + nf(preOnly.n) + " 个出过单的商品有谈前率、但商品库里没有谈后率（GMV " + usdS(preOnly.gmv) + "，全部月份）：要么没谈，要么还没回填，回填谈后率后会自动并进来。"}</Text> : null}
+      </Section>
+
+      <Section heading={"按" + (dim === BDDIMS[1] ? "编导" : dim === BDDIMS[2] ? "店铺" : "BD") + "：谁谈出的增量最多"} caption={"只统计同时有谈前、谈后率的商品；共 " + nf(groups.length) + " 组" + (dim === BDDIMS[0] ? "。库里没有 BD 字段，没填「对接BD」的商品暂时按「商品库同步」的录入人算，不一定等于真正谈判的人" : "")}>
+        {groups.length > 0 ? (
+          <Bars bars={groups.slice(0, 10).map((x) => ({ label: x.k, value: Math.abs(x.inc), display: usdS(x.inc), meta: nf(x.n) + " 个商品 · GMV " + usdS(x.g) + " · 佣金率 " + pc1(Number((x.gp / x.g).toFixed(2))) + " → " + pc1(Number((x.gq / x.g).toFixed(2))) }))} emphasis="none" />
+        ) : <Text>这个条件下没有可比的商品。</Text>}
+        <Table
+          columns={["名称", "可比商品数", "GMV", "谈前佣金率（GMV加权）", "谈后佣金率（GMV加权）", "平均提升", "增量佣金", "占总增量"]}
+          align={["start", "end", "end", "end", "end", "end", "end", "end"]}
+          emphasis={0}
+          rows={groups.slice(0, grpLim).map((x) => [x.k, nf(x.n), usdS(x.g), pc1(Number((x.gp / x.g).toFixed(2))), pc1(Number((x.gq / x.g).toFixed(2))), ppS(x.gq / x.g - x.gp / x.g), usdS(x.inc), pctS(x.inc, T0.inc)])}
+        />
+        <MoreButton shown={Math.min(grpLim, groups.length)} total={groups.length} onMore={() => setGrpLim(grpLim + 30)} />
+      </Section>
+
+      <Section heading="月度趋势：每月多出的佣金" caption="每月 GMV × (谈后 − 谈前)，只含上面这些可比商品；2026 年 2 月之前的月份没有实际佣金数据，这里仍按两个佣金率估算">
+        <Columns points={MS.map((m, i) => ({ label: sh(m), value: Math.max(0, Math.round(monthly[i])), display: usdS(monthly[i]) }))} emphasis={NM - 1} />
+      </Section>
+
+      <Section heading="商品明细：每个商品谈出了多少" caption={"可搜索、可排序；共 " + nf(prodRows.length) + " 个可比商品，合计增量 " + usdS(prodRows.reduce((s, x) => s + x.inc, 0))}>
+        <Grid columns={3} plain>
+          <Select label="显示" options={["有谈前和谈后的商品", "缺谈前率的商品（待补）"]} value={view} onChange={(v: string) => setView(v)} />
+          <Input label="搜索（商品名 / 店铺 / PID / BD）" value={q} onChange={(v: string) => { setQ(v); setLim(30); }} placeholder="商品名、店铺、PID 或 BD" />
+          <Select label="排序" options={["增量佣金", "增量（百分点）", "GMV", "谈后佣金率"]} value={sortK} onChange={(v: string) => setSortK(v)} />
+        </Grid>
+        {view === "有谈前和谈后的商品" ? (
+          <>
+            <Table
+              columns={["商品", "店铺", "BD", "编导", "GMV", "谈前%", "谈后%", "提升", "增量佣金", "广告 谈前→谈后", "谈前来源"]}
+              align={["start", "start", "start", "start", "end", "end", "end", "end", "end", "end", "start"]}
+              emphasis={0}
+              rows={prodRows.slice(0, lim).map((x) => [pname(x.p), x.shop, x.bd, x.ed, usdS(x.gmv), pc1(x.pre), pc1(x.post), (x.pp as number) < 0 ? { text: ppS(x.pp as number), tone: "warning" as const } : ppS(x.pp as number), (x.inc < 0 ? { text: usdS(x.inc), tone: "warning" as const } : usdS(x.inc)), x.preA !== null || x.postA !== null ? pc1(x.preA) + " → " + pc1(x.postA) : "—", x.src])}
+            />
+            <MoreButton shown={Math.min(lim, prodRows.length)} total={prodRows.length} onMore={() => setLim(lim + 50)} />
+          </>
+        ) : (
+          <>
+            <Text>{"这些商品有谈后率、出过单，但还没有谈前率，所以算不出增量。补法：在飞书「选品数据中台 → 公司_商品」里填「前台佣金%」（只写数字，如 15）；也可以在下面「四种佣金率」那一节手填。填完下次刷新自动并进来。"}</Text>
+            <Table
+              columns={["商品", "店铺", "BD", "GMV（所选期间）", "谈后佣金%", "PID"]}
+              align={["start", "start", "start", "end", "end", "start"]}
+              emphasis={0}
+              rows={missRows.filter((x) => q.trim() === "" || x.p[1].toLowerCase().includes(q.trim().toLowerCase()) || (x.p[2] || "").toLowerCase().includes(q.trim().toLowerCase()) || x.shop.toLowerCase().includes(q.trim().toLowerCase()) || x.pid.includes(q.trim())).slice(0, missLim).map((x) => [pname(x.p), x.shop, x.bd, usdS(x.gmv), pc1(x.post), x.pid])}
+            />
+            <MoreButton shown={Math.min(missLim, missRows.length)} total={missRows.length} onMore={() => setMissLim(missLim + 50)} />
+          </>
+        )}
       </Section>
     </>
   );
@@ -615,6 +763,7 @@ export default function App() {
         />
       </Section>
 
+      <BdSection />
       <CommissionSection />
 
       <Section heading="标签规则" caption="规则写在 /workspace/biz-hub/build_company_data.py 顶部的 CFG，改阈值后重跑即可">

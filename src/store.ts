@@ -40,6 +40,9 @@ export let OPSX: DataFile["OPSX"] = {
 };
 export let FULL: DataFile["FULL"] = { n: 0, sold: 0, zero: 0, g: 0, e: 0, a: 0, be_e: 0, be_a: 0 };
 export let RATECOV: DataFile["RATECOV"] = { lib_rates: 0, lib_prod: 0, lib_ad: 0, bad: [] };
+export let BDS: DataFile["BDS"] = [];
+export let BDR: DataFile["BDR"] = [];
+export let BDCOV: DataFile["BDCOV"] = { all: { n: 0, gmv: 0 }, post_std: { n: 0, gmv: 0 }, pre_std: { n: 0, gmv: 0 }, both_std: { n: 0, gmv: 0 }, both_ad: { n: 0, gmv: 0 }, pre_only: { n: 0, gmv: 0 }, src: {}, bd_manual: 0 };
 export let MANUAL: DataFile["MANUAL"] = [];
 export let MANMAP: DataFile["MANMAP"] = {};
 
@@ -76,6 +79,9 @@ export function hydrate(raw: DataFile) {
   OPSX = raw.OPSX;
   FULL = raw.FULL;
   RATECOV = raw.RATECOV;
+  BDS = raw.BDS ?? [];
+  BDR = raw.BDR ?? [];
+  BDCOV = raw.BDCOV ?? BDCOV;
   MANUAL = raw.MANUAL;
   MANMAP = { ...raw.MANMAP };
   MANUAL.forEach((m) => {
