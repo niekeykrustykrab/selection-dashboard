@@ -49,6 +49,9 @@ KEYS = [
     "OPSX",
     "FULL",
     "RATECOV",
+    "BDS",
+    "BDR",
+    "BDCOV",
     "MANUAL",
     "MANMAP",
 ]

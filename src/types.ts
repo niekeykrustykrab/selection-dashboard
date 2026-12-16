@@ -90,6 +90,20 @@ export type CMR = {
   postedsold: number;
 };
 
+/** [PT下标, 谈前佣金%|null, 谈前广告佣金%|null, 谈后佣金%|null, 谈后广告佣金%|null, 谈前来源(-1无/0飞书手填/1选品表标准佣金/2建联记录公开佣金), BD下标(-1未归属), 各月GMV数组] */
+export type BDRow = [number, number | null, number | null, number | null, number | null, number, number, number[]];
+export type BDG = { n: number; gmv: number };
+export type BDCovT = {
+  all: BDG;
+  post_std: BDG;
+  pre_std: BDG;
+  both_std: BDG;
+  both_ad: BDG;
+  pre_only: BDG;
+  src: Record<string, number>;
+  bd_manual: number;
+};
+
 export type NamedGmv = { n: string; gmv: number; np: number };
 export type EditorRow = { n: string; gmv: number; gp: number; nv: number; np: number; newg: number; tot: number };
 export type NewOld = { n: string; gmv: number; nv: number };
@@ -135,6 +149,9 @@ export type DataFile = {
   };
   FULL: { n: number; sold: number; zero: number; g: number; e: number; a: number; be_e: number; be_a: number };
   RATECOV: { lib_rates: number; lib_prod: number; lib_ad: number; bad: unknown[] };
+  BDS: string[];
+  BDR: BDRow[];
+  BDCOV: BDCovT;
   MANUAL: [number, number | null, number | null, number | null][];
   MANMAP: Record<string, [number | null, number | null, number | null]>;
 };
